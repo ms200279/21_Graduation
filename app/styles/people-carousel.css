@@ -281,7 +281,7 @@
     font-size: 0.75rem;
   }
 
-  .people-carousel-expand__surface--open .people-carousel-card__profile-phone {
+  .people-carousel-expand__surface--open .people-carousel-card__profile-email {
     margin-top: 0.45rem;
     font-size: 0.8125rem;
   }
@@ -715,7 +715,7 @@
 
 .people-carousel-card__profile-name,
 .people-carousel-card__profile-affiliation,
-.people-carousel-card__profile-phone {
+.people-carousel-card__profile-email {
   margin: 0;
   padding: 0;
   letter-spacing: 0;
@@ -735,7 +735,7 @@
   line-height: 1.1;
 }
 
-.people-carousel-card__profile-phone {
+.people-carousel-card__profile-email {
   margin-top: calc(var(--people-carousel-card-h) * 0.106667);
   font-size: 0.3667rem;
   font-weight: 400;
@@ -951,4 +951,8 @@
     padding-inline: 0.4rem;
     font-size: 0.5625rem;
   }
+}
+
+.people-carousel-card__profile-email {
+  overflow-wrap: anywhere;
 }

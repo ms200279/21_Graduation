@@ -3,6 +3,7 @@ import {
   getCategoryLabel,
   type ProjectTagCategoryId,
 } from "./projectCategories";
+import videoIds from "@/app/data/projectVideos.json";
 import projectInfo from "@/app/data/projectinfo.json";
 import { getProjectImages } from "@/app/data/projectImages";
 import {
@@ -35,6 +36,7 @@ export type ProjectDetailData = {
   categoryId: ProjectTagCategoryId;
   body: string;
   thumbnailSrc: string | null;
+  youtubeId?: string;
   sections: ProjectStorySection[];
   details: {
     id: string;
@@ -42,6 +44,8 @@ export type ProjectDetailData = {
     body: string;
   }[];
 };
+
+const projectVideos: Readonly<Record<string, string | undefined>> = videoIds;
 
 const STORY_SECTION_TITLES: Record<ProjectStorySectionId, string> = {
   background: "Background",
@@ -67,7 +71,7 @@ function normalizeCopy(value: string | undefined) {
 function createStorySection(
   id: ProjectStorySectionId,
   copy: SourceCopyBlock | undefined,
-  imageSrc: string,
+  imageSrc: string | null,
 ): ProjectStorySection {
   return {
     id,
@@ -99,6 +103,7 @@ function mapSourceProject(source: SourceProject): ProjectDetailData {
     categoryId,
     body: normalizeCopy(source.oneLine),
     thumbnailSrc: images.thumbnail,
+    youtubeId: projectVideos[source.projectNo],
     sections: [
       createStorySection("background", source.background, images.background),
       createStorySection("goal", source.goal, images.goal),

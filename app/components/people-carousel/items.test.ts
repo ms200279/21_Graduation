@@ -20,7 +20,7 @@ describe("PEOPLE_CAROUSEL_ITEMS", () => {
     expect(PEOPLE_CAROUSEL_ITEMS[0]).toMatchObject({
       id: "1",
       name: "공건호",
-      phone: "",
+      email: expect.stringContaining("@"),
       role: "Industrial Design",
       categoryId: "industrial-design",
       photoSrc: encodeURI("/people/2023192001_공건호.png"),
@@ -33,7 +33,7 @@ describe("PEOPLE_CAROUSEL_ITEMS", () => {
     expect(
       PEOPLE_CAROUSEL_ITEMS.find((person) => person.name === "곽영경"),
     ).toMatchObject({
-      phone: "",
+      email: expect.stringContaining("@"),
       role: "Media Design",
       categoryId: "media-design",
       photoSrc: encodeURI("/people/2023194001_곽영경.png"),

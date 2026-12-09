@@ -8,29 +8,9 @@ import {
   type RefObject,
 } from "react";
 
-const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
+import { useIsMobileViewport } from "@/app/utils/useIsMobileViewport";
+
 const MOBILE_HEADER_EXPANDED_EVENT = "mobile-header-expanded-change";
-
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
-
-    const updateIsMobile = () => {
-      setIsMobile(mediaQuery.matches);
-    };
-
-    updateIsMobile();
-    mediaQuery.addEventListener("change", updateIsMobile);
-
-    return () => {
-      mediaQuery.removeEventListener("change", updateIsMobile);
-    };
-  }, []);
-
-  return isMobile;
-}
 
 export function useMobileHeaderMenu({
   headerRef,
@@ -41,7 +21,7 @@ export function useMobileHeaderMenu({
   pathname: string;
   isTransitionActive: boolean;
 }) {
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobileViewport();
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
   const mobileMenuPathRef = useRef<string | null>(null);
   const isOpen =

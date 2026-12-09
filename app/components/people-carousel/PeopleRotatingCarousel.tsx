@@ -16,6 +16,7 @@ import { MOBILE_VIEWPORT_EVENT } from "@/app/components/mobile-shell/viewportMet
 import { useIsMobileViewport } from "@/app/utils/useIsMobileViewport";
 import { normalizeWheelDelta } from "@/app/utils/wheel";
 import type { PeopleCarouselItem } from "./items";
+import { getVisiblePeopleCarouselSlots } from "./peopleCarouselSlots";
 import { PeopleCarouselCardSurface } from "./PeopleCarouselCard";
 import PeopleCarouselExpandedPortal from "./PeopleCarouselExpandedPortal";
 import {
@@ -52,13 +53,9 @@ import {
   getScrollProgressForItemIndex,
   getSnappedCarouselStateForItemIndex,
   resolveStepOriginItemIndex,
-  shouldOmitWrappedCarouselSlot,
   INITIAL_ROTATION_OFFSET_DEG,
-  isCarouselCardFacingFront,
   isLikelyDiscreteMouseWheel,
-  isMobileCarouselSlotVisible,
   MOBILE_ZONE_SNAP_THRESHOLD,
-  isSlotInGlassEffectWindow,
   measureExpandAnchorMetrics,
   mod,
   resolveZoneSnapItemIndex,
@@ -1448,58 +1445,16 @@ export default function PeopleRotatingCarousel({
     updateRotationFromScroll,
   ]);
 
-  const visibleSlots = useMemo(() => {
-    const startIndex = batchIndex * VISIBLE_CAROUSEL_SLOTS;
-
-    return Array.from({ length: VISIBLE_CAROUSEL_SLOTS }, (_, slotIndex) => {
-      const itemIndex = startIndex + slotIndex;
-
-      if (
-        shouldOmitWrappedCarouselSlot({
-          batchIndex,
-          slotIndex,
-          zoneSlotInBatch,
-          itemCount: items.length,
-          batchSize: VISIBLE_CAROUSEL_SLOTS,
-        }) ||
-        (isMobile &&
-          !isMobileCarouselSlotVisible(
-            slotIndex,
-            zoneSlotInBatch,
-            VISIBLE_CAROUSEL_SLOTS,
-          ))
-      ) {
-        return null;
-      }
-
-      const item = items[itemIndex];
-
-      return {
-        slotIndex,
-        item,
-        itemIndex,
-        isActive: slotIndex === activeSlotInBatch,
-        isVisibleGlass: isSlotInGlassEffectWindow(
-          slotIndex,
-          zoneSlotInBatch,
-          VISIBLE_CAROUSEL_SLOTS,
-        ),
-        isInZone: slotIndex === zoneSlotInBatch,
-        angle: -slotIndex * slotAngleStep,
-        isFacingFront: isCarouselCardFacingFront(
-          displayRotation - slotIndex * slotAngleStep,
-        ),
-      };
-    }).filter((slot): slot is NonNullable<typeof slot> => slot !== null);
-  }, [
-    activeSlotInBatch,
-    batchIndex,
-    displayRotation,
-    isMobile,
-    items,
-    slotAngleStep,
-    zoneSlotInBatch,
-  ]);
+  const visibleSlots = useMemo(
+    () => getVisiblePeopleCarouselSlots({
+      items,
+      batchIndex,
+      zoneSlotInBatch,
+      displayRotation,
+      isMobile,
+    }),
+    [items, batchIndex, zoneSlotInBatch, displayRotation, isMobile],
+  );
 
   const scrollTrackHeight = `${getPeopleCarouselTrackHeightVh(items.length, { isMobile })}vh`;
 

@@ -98,6 +98,8 @@ export default function PeopleCarouselExpandedPortal({
         role="dialog"
         aria-modal="true"
         aria-label={expandedCard.item.name}
+        aria-hidden={isMobile && expandIsOpen ? true : undefined}
+        inert={isMobile && expandIsOpen}
         onClick={onClose}
       >
         <div
@@ -197,6 +199,9 @@ export default function PeopleCarouselExpandedPortal({
       {isMobile && expandIsOpen ? (
         <article
           className="people-carousel-expand__mobile-card"
+          role="dialog"
+          aria-modal="true"
+          aria-label={expandedCard.item.name}
           style={{
             top: expandedTargetLayoutRect.top,
             left: expandedTargetLayoutRect.left,

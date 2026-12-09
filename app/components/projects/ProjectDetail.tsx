@@ -27,7 +27,7 @@ type ProjectDetailProps = {
 
 const PROJECT_DETAIL_CLOSE_DURATION_MS = 560;
 const PROJECT_DETAIL_REDUCED_MOTION_DURATION_MS = 160;
-const PROJECT_DETAIL_SECTION_COUNT = 7;
+
 
 const PROJECT_MEDIA_SIZE = {
   thumbnail: { width: 1080, height: 608 },
@@ -91,6 +91,7 @@ function ProjectStoryPage({
       className={[
         "project-detail-section",
         "project-detail-story",
+        section.imageSrc ? "" : "project-detail-story--text-only",
         imageFirst ? "project-detail-story--image-first" : "",
       ]
         .filter(Boolean)
@@ -106,11 +107,9 @@ function ProjectStoryPage({
         </h2>
         <p className="project-detail-body">{section.body}</p>
       </div>
-      <ProjectMedia
-        src={section.imageSrc}
-        label={section.title}
-        variant="story"
-      />
+      {section.imageSrc && (
+        <ProjectMedia src={section.imageSrc} label={section.title} variant="story" />
+      )}
     </section>
   );
 }
@@ -136,6 +135,8 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
     horizontalScrollSelector: ".project-detail-final__grid",
     enabled: isMounted,
   });
+  const videoIndex = project.sections.length + 2;
+  const sectionCount = videoIndex + (project.youtubeId ? 1 : 0);
   const closeProject = useCallback(() => {
     if (isClosingRef.current) {
       return;
@@ -234,7 +235,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
         </button>
 
         <nav className="project-detail-progress" aria-label="Project sections">
-          {Array.from({ length: PROJECT_DETAIL_SECTION_COUNT }, (_, index) => (
+          {Array.from({ length: sectionCount }, (_, index) => (
             <button
               type="button"
               key={index}
@@ -352,6 +353,30 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
               </button>
             </div>
           </section>
+          {project.youtubeId && (
+            <section
+              className="project-detail-section project-detail-film"
+              aria-labelledby="project-film-heading"
+            >
+              <div className="project-detail-film__content">
+                <h2 id="project-film-heading" className="project-detail-title">Film</h2>
+                <div className="project-detail-film__frame">
+                  {activeIndex === videoIndex && (
+                    <iframe
+                      title={project.name + " 작품 영상"}
+                      src={"https://www.youtube-nocookie.com/embed/" + project.youtubeId}
+                      allow="encrypted-media; picture-in-picture; fullscreen"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                    />
+                  )}
+                </div>
+                <a href={"https://youtu.be/" + project.youtubeId} target="_blank" rel="noreferrer">
+                  YouTube에서 보기
+                </a>
+              </div>
+            </section>
+          )}
         </div>
       </article>
     </div>,

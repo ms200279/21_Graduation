@@ -316,6 +316,10 @@ html[data-project-detail-open="true"] .landing-fullpage__footer-dock {
   padding-top: 0;
 }
 
+.project-detail-story.project-detail-story--text-only {
+  grid-template-columns: minmax(0, 42rem);
+}
+
 .project-detail-story__copy .project-detail-title {
   font-size: 20pt;
 }
@@ -832,4 +836,30 @@ html[data-project-detail-open="true"] .landing-fullpage__footer-dock {
   .project-detail-scroll {
     scroll-behavior: auto;
   }
+}
+
+.project-detail-section.project-detail-film {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+.project-detail-film__content {
+  display: grid;
+  width: min(100%, 60rem, 115dvh);
+  gap: 0.75rem;
+}
+.project-detail-film__frame {
+  aspect-ratio: 16 / 9;
+  background: #101010;
+}
+.project-detail-film iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.project-detail-film a {
+  justify-self: start;
+  text-decoration: underline;
 }

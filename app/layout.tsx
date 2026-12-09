@@ -22,7 +22,7 @@ const pretendard = localFont({
   weight: "100 900",
 });
 
-const SITE_URL = "https://2026.tudesign.org";
+const SITE_URL = process.env.SITE_URL || "https://2026.tudesign.org";
 const SITE_TITLE = "sensibility";
 const SITE_DESCRIPTION =
   "2026 한국공학대학교 디자인공학부 온라인 졸업전시";
@@ -100,8 +100,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <Header />
         <SitePageShell>{children}</SitePageShell>
         <GlobalFooterReveal />
-        <Analytics />
-        <SpeedInsights />
+        {process.env.VERCEL === "1" && <Analytics />}
+        {process.env.VERCEL === "1" && <SpeedInsights />}
       </body>
     </html>
   );

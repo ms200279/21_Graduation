@@ -31,7 +31,7 @@ export type PeopleCarouselItem = {
   id: string;
   name: string;
   role?: string;
-  phone?: string;
+  email?: string;
   photoSrc?: string;
   categoryId?: PeopleDepartmentId;
   projectNo: number;
@@ -64,7 +64,7 @@ export const PEOPLE_CAROUSEL_ITEMS: PeopleCarouselItem[] = parsePeopleRoster(
       id: String(index + 1),
       name: person.name,
       role: department?.label,
-      phone: person.phone || undefined,
+      email: person.email || undefined,
       photoSrc: getPeoplePhotoSrc(person.name, person.studentId),
       categoryId: department?.categoryId,
       projectNo: person.projectNo,

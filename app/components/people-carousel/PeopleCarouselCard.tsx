@@ -66,8 +66,8 @@ function PeopleCarouselCardContent({
               {item.role}
             </p>
           ) : null}
-          {item.phone ? (
-            <p className="people-carousel-card__profile-phone">{item.phone}</p>
+          {item.email ? (
+            <p className="people-carousel-card__profile-email">{item.email}</p>
           ) : null}
           {showPortrait && item.projectHref ? (
             <Link

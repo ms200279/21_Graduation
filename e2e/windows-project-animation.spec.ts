@@ -22,6 +22,20 @@ test("project detail panel enters and exits on Windows desktop", async ({
     await expect(gridView).toHaveAttribute("aria-pressed", "true");
   }).toPass();
 
+  await page.evaluate(() => {
+    document.documentElement.dataset.projectPanelTransitions = "0";
+    document.addEventListener("transitionrun", (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.matches(".project-detail-panel") &&
+        event.propertyName === "transform"
+      ) {
+        const count = Number(document.documentElement.dataset.projectPanelTransitions);
+        document.documentElement.dataset.projectPanelTransitions = String(count + 1);
+      }
+    });
+  });
+
   await page.getByRole("button", { name: "Open ICY:CLE" }).click();
 
   const layer = page.getByRole("dialog");
@@ -29,13 +43,9 @@ test("project detail panel enters and exits on Windows desktop", async ({
   await expect(layer).toHaveClass(/project-detail-layer--open/);
   await expect
     .poll(() =>
-      panel.evaluate((node) =>
-        node
-          .getAnimations()
-          .some((animation) => animation.playState === "running"),
-      ),
+      page.evaluate(() => Number(document.documentElement.dataset.projectPanelTransitions)),
     )
-    .toBe(true);
+    .toBe(1);
 
   await expect.poll(() => panel.evaluate((node) => node.getAnimations().length)).toBe(0);
   await page.getByRole("button", { name: "Close project" }).click();
@@ -43,12 +53,8 @@ test("project detail panel enters and exits on Windows desktop", async ({
   await expect(layer).toHaveClass(/project-detail-layer--closing/);
   await expect
     .poll(() =>
-      panel.evaluate((node) =>
-        node
-          .getAnimations()
-          .some((animation) => animation.playState === "running"),
-      ),
+      page.evaluate(() => Number(document.documentElement.dataset.projectPanelTransitions)),
     )
-    .toBe(true);
+    .toBe(2);
   await expect(layer).toBeHidden();
 });

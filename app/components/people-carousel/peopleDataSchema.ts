@@ -3,7 +3,7 @@ import { isPeopleMajorTag, type PeopleMajorTag } from "./peopleCategories";
 export type SourcePerson = {
   studentId: string;
   name: string;
-  phone?: string;
+  email?: string;
   majorTag: PeopleMajorTag;
   projectNo: number;
   projectTitle?: string;
@@ -33,9 +33,16 @@ function assertSourcePerson(
     throw new TypeError(`Person at index ${index}.name must be a string`);
   }
 
-  if (value.phone !== undefined && typeof value.phone !== "string") {
+  if ("phone" in value) {
+    throw new TypeError(`Person at index ${index} contains a private phone field`);
+  }
+  if (value.email !== undefined && (
+    typeof value.email !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email) ||
+    /(?:01[016789]|\+82[ -]?1[016789])[ .-]?\d{3,4}[ .-]?\d{4}/.test(value.email)
+  )) {
     throw new TypeError(
-      `Person at index ${index}.phone must be a string when provided`,
+      `Person at index ${index}.email must be a public contact address`,
     );
   }
 

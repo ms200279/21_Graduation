@@ -2,6 +2,8 @@
 
 한국공학대학교 디자인공학부 21회 전시 **sensibility**의 온라인 전시 웹사이트입니다. 전시 정보, 작품과 참여자 아카이브, 인터랙티브 쇼룸, 크레딧을 하나의 Next.js App Router 애플리케이션으로 제공합니다.
 
+새 서버 설치와 자료 교체 절차는 [서버 인계 안내](HANDOFF.md)를 참고하세요.
+
 ## 기술 스택
 
 | 구분 | 기술 |
@@ -52,7 +54,7 @@
 
 ### Projects
 
-- 77개 작품 카드와 Vercel Blob 작품 이미지
+- 77개 작품 카드와 작품별 로컬 WebP 이미지
 - 12개 슬롯으로 구성된 상하 실린더, 서로 반대 방향 자동 회전
 - 휠, 좌우 버튼, hover 기준 스냅
 - 화면 뒤쪽에서 카드를 교체하는 비중복 순환 덱
@@ -69,7 +71,7 @@
 - `projectsGalleryModel.ts`, `useProjectsDeckState.ts`: 필터링, 덱, 스냅 모델
 - `projectData.ts`: 검증된 원본 데이터를 화면용 상세/요약 모델로 변환
 - `projectDataSchema.ts`: `app/data/projectinfo.json`의 런타임 스키마 검증
-- `projectImages.ts`: 작품 번호와 Blob 이미지 경로 매핑
+- `projectImages.ts`: 작품 번호와 public/works 하위 이미지 경로 매핑
 - `projects-cylinder-gallery.css`: 실린더와 그리드 레이아웃
 
 `projectspage/layout.tsx`는 갤러리를 상세 route 바깥으로 remount하지 않고 유지합니다. 따라서 상세 portal을 열고 닫아도 카테고리, 보기 모드, 실린더 위치와 문서 스크롤이 보존됩니다.
@@ -95,6 +97,7 @@
 - `PeopleCarouselCard.tsx`, `PeopleCarouselExpandedPortal.tsx`: 카드와 확대 portal
 - `PeoplePageShell.tsx`: 페이지 배경과 콘텐츠 조합
 - `peopleCarouselModel.ts`: 측정값 타입, 좌표/스냅 계산, 검색 결과 1명일 때 카드 유지
+- `peopleCarouselSlots.ts`: 화면에 표시할 카드와 모바일 표시 범위 계산
 - `usePeopleCarouselMeasurements.ts`, `peopleCarouselWheelSnapEvents.ts`: 측정과 휠 스냅
 - `usePeopleCarouselRouteSync.ts`: 확대 상태와 동적 route 동기화
 - `items.ts`: 검증된 명단을 화면용 카드 모델로 변환
@@ -119,6 +122,7 @@
 구성 분리:
 
 - `ParticleTextScene.tsx`: Canvas 수명주기와 입력 UI
+- `particleSampling.ts`: 텍스트/해파리 실루엣 픽셀 샘플링과 파티클 수 제한
 - `particleTextContent.ts`: 초기 문구, 감각 설명, 이스터에그 데이터
 - `ParticleTextScene.module.css`: Showroom 전용 스타일
 
@@ -135,6 +139,8 @@
 크레딧 데이터는 `creditData.ts`에 분리되어 있고, scene 구성은 `creditSceneSetup.ts`, `creditSceneGeometry.ts`, `creditSceneMaterial.ts`, `creditSceneResources.ts`, `creditSceneMath.ts`로 나뉩니다. `creditspage/layout.tsx`는 선택 route가 바뀌어도 Three.js scene과 선택 애니메이션 상태를 유지합니다. 조직도는 위원장단을 먼저 표시하고 `기획팀 → 디자인팀 → 웹사이트팀 → 총무팀 → 홍보팀` 순서로 구성합니다.
 
 ## 공통 UI
+
+크레딧의 `creditSceneFragment.ts`는 파편·라벨·셰이더 초기화와 해당 리소스 해제를 담당합니다. 공유 텍스처의 해제는 scene 수명주기에서 수행합니다.
 
 - `Header.tsx`: 데스크톱 hover, 모바일 touch, route transition
 - `TypoLogoButton.tsx`: 상단 타이포 로고와 랜딩 복귀
@@ -229,6 +235,15 @@ npm run test:e2e
 
 Vitest는 모델, route, 데이터 스키마 단위 테스트를 실행합니다. Playwright는 데스크톱·모바일의 주요 route와 Landing 스크롤, Projects 필터·상세 상태, People 확대, Showroom 입력, Credits 상세 닫기를 검증합니다.
 
+버츄얼 오피스처럼 다른 로컬 앱이 3000 포트를 사용하면 검증 포트를 분리합니다. Playwright 전용 Chromium 대신 설치된 Chrome을 사용할 수도 있습니다.
+
+```bash
+PLAYWRIGHT_PORT=3100 PLAYWRIGHT_CHANNEL=chrome npm run test:e2e
+npm run dev -- --port 3100
+```
+
+`PLAYWRIGHT_PORT`의 기본값은 `3000`입니다. `PLAYWRIGHT_CHANNEL`을 생략하면 Playwright 기본 Chromium을 사용합니다. 버츄얼 오피스의 작업 관측 상태와 웹사이트의 실행·테스트 결과는 별개이므로, 상태가 `미확인`이면 실시간 작업 반영으로 간주하지 않습니다.
+
 ## 수동 QA
 
 1. Hero에서 Concept/Media/Footer까지 스크롤하고 Header 전환을 확인합니다.
@@ -274,8 +289,8 @@ npm run dev -- -p 3001
 
 ## 데이터와 남은 작업
 
-- Projects는 `app/data/projectinfo.json`과 Vercel Blob 이미지를 사용합니다.
-- People은 `app/data/people.json`의 이름, 전화번호, 학과를 사용합니다.
+- Projects는 `app/data/projectinfo.json`과 public/works의 작품별 이미지를 사용합니다.
+- People은 `app/data/people.json`의 이름, 명단에서 확인한 이메일, 학과를 사용합니다.
 - 참여자 사진은 `app/data/people-images.json`을 이름으로 매칭하며, 동명이인은 학번으로 구분합니다.
 - 프로필 파일은 `public/people/{학번}_{이름}.png`에 있습니다. 문기돈, 정해인은 원본 사진이 없습니다.
 - Supabase, 인증, 업로드, 관리자 기능은 구현되지 않았습니다.
@@ -285,7 +300,7 @@ npm run dev -- -p 3001
 
 ## 배포
 
-Vercel Git 연동을 사용하며 별도 `vercel.json`과 GitHub Actions workflow는 없습니다.
+기존 서비스에서 Vercel Git 연동을 사용했으며 별도 `vercel.json`과 GitHub Actions workflow는 없습니다.
 
 ```bash
 npm run build
