@@ -5,6 +5,8 @@ import { startTransition, useMemo, useState } from "react";
 import PeopleCategoryFilter, {
   type PeopleCategoryId,
 } from "./PeopleCategoryFilter";
+import { useIsMobileViewport } from "@/app/utils/useIsMobileViewport";
+import MobilePeopleList from "./MobilePeopleList";
 import PeopleRotatingCarousel from "./PeopleRotatingCarousel";
 import { PEOPLE_CAROUSEL_ITEMS } from "./items";
 import { getVisiblePeople } from "./peopleSearch";
@@ -14,6 +16,7 @@ export default function PeoplePageContent({
 }: {
   initialMemberSlug?: string;
 }) {
+  const isMobile = useIsMobileViewport();
   const [activeCategory, setActiveCategory] =
     useState<PeopleCategoryId>("everyone");
   const [searchQuery, setSearchQuery] = useState("");
@@ -34,7 +37,9 @@ export default function PeoplePageContent({
           });
         }}
       />
-      {items.length > 0 ? (
+      {isMobile ? (
+        <MobilePeopleList items={items} />
+      ) : items.length > 0 ? (
         <PeopleRotatingCarousel
           key={activeCategory}
           items={items}

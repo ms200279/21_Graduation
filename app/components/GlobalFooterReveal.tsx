@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 
 import { clamp } from "@/app/utils/numbers";
 import { isLandingPath, isPeoplePath } from "@/app/utils/routes";
+import { useIsMobileViewport } from "@/app/utils/useIsMobileViewport";
 import { normalizeWheelDelta } from "@/app/utils/wheel";
 import LandingFooter from "./LandingFooter";
 import {
@@ -56,6 +57,8 @@ export default function GlobalFooterReveal() {
   const pathname = usePathname();
   const isLandingPage = isLandingPath(pathname);
   const isPeoplePage = isPeoplePath(pathname);
+  const isMobile = useIsMobileViewport();
+  const usesLocalFooter = isLandingPage || (isMobile && isPeoplePage);
   const [footerRevealProgress, setFooterRevealProgress] = useState(0);
   const footerRevealProgressRef = useRef(0);
   const footerAnimatingRef = useRef(false);
@@ -177,7 +180,7 @@ export default function GlobalFooterReveal() {
   }, [isPeoplePage]);
 
   useEffect(() => {
-    if (isLandingPage) {
+    if (usesLocalFooter) {
       return;
     }
 
@@ -188,10 +191,10 @@ export default function GlobalFooterReveal() {
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [applyFooterRevealProgress, isLandingPage, pathname]);
+  }, [applyFooterRevealProgress, usesLocalFooter, pathname]);
 
   useEffect(() => {
-    if (isLandingPage) {
+    if (usesLocalFooter) {
       return;
     }
 
@@ -428,12 +431,12 @@ export default function GlobalFooterReveal() {
       document.documentElement.style.removeProperty("--landing-footer-reveal");
       document.documentElement.style.removeProperty("--landing-footer-ratio");
     };
-  }, [canRevealFooter, isLandingPage, isPeoplePage, setFooterRevealed, syncPeopleCarouselScrollLock]);
+  }, [canRevealFooter, usesLocalFooter, isPeoplePage, setFooterRevealed, syncPeopleCarouselScrollLock]);
 
   useEffect(() => {
     const dock = footerDockRef.current;
 
-    if (!dock || isLandingPage) {
+    if (!dock || usesLocalFooter) {
       return;
     }
 
@@ -456,9 +459,9 @@ export default function GlobalFooterReveal() {
     return () => {
       dock.removeEventListener("click", handleFooterLinkClick);
     };
-  }, [footerRevealProgress, isLandingPage, setFooterRevealed]);
+  }, [footerRevealProgress, usesLocalFooter, setFooterRevealed]);
 
-  if (isLandingPage || !isMounted) {
+  if (usesLocalFooter || !isMounted) {
     return null;
   }
 

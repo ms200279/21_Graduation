@@ -723,7 +723,7 @@ export default function CreditScene({
               className="credits-scene__fallback-button"
               onClick={() => selectFragmentFallback(fragment.id)}
             >
-              {fragment.title}
+              {fragment.label}
             </button>
           ))}
         </div>

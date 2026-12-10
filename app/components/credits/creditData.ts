@@ -66,6 +66,7 @@ export const CREDIT_GEOMETRY_MAP: Record<
 export type CreditFragmentData = {
   id: CreditFragmentId;
   slug: string;
+  label: string;
   title: string;
   description: string[];
   videoSrc?: string;
@@ -86,6 +87,7 @@ export const creditFragments: CreditFragmentData[] = [
   {
     id: "01",
     slug: "committee",
+    label: "Sensibility",
     title: "sensibility",
     description: [
       "안녕하세요, 디자인공학부 21대 준비위원회입니다.",
@@ -105,6 +107,7 @@ export const creditFragments: CreditFragmentData[] = [
   {
     id: "02",
     slug: "professor",
+    label: "Chair’s Note",
     title: "학부장님 한마디",
     description: [
       "제21회 한국공학대학교 디자인공학부 졸업작품전시회를 축하하며",
@@ -125,6 +128,7 @@ export const creditFragments: CreditFragmentData[] = [
   {
     id: "03",
     slug: "message",
+    label: "Committee",
     title: "21대 준비위원회",
     description: [],
     organization: [
@@ -176,6 +180,7 @@ export const creditFragments: CreditFragmentData[] = [
   {
     id: "04",
     slug: "support",
+    label: "Web Notes",
     title: "웹사이트 제작후기",
     description: [
       "안녕하세요, 21대 준비위원회의 웹사이트 기획, 디자인, 구현을 담당한 웹사이트 팀 김민석입니다.",
@@ -194,6 +199,7 @@ export const creditFragments: CreditFragmentData[] = [
   {
     id: "05",
     slug: "archive",
+    label: "Archive",
     title: "Archive",
     description: [],
     videoSrc: "/images/interview-player.webm",

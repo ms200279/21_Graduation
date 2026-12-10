@@ -956,3 +956,99 @@
 .people-carousel-card__profile-email {
   overflow-wrap: anywhere;
 }
+
+@media (max-width: 767px) {
+  html:has(.people-page),
+  body:has(.people-page) {
+    overflow: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  .people-page {
+    height: var(--snap-h);
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .people-page .people-category-filter {
+    position: absolute;
+    top: var(--people-category-filter-top);
+  }
+
+  .mobile-people-scroll {
+    position: absolute;
+    inset: calc(var(--people-category-filter-top) + 1.65rem) 0 0;
+    overflow-y: auto;
+    overscroll-behavior-y: none;
+    container-type: size;
+  }
+
+  .mobile-people-list {
+    --card-w: min(77vw, 17.5rem);
+    --card-h: calc(var(--card-w) * 0.52);
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.875rem;
+    padding: max(0px, calc(68cqh - var(--card-h) / 2)) 1rem
+      max(1rem, calc(32cqh - var(--card-h) / 2));
+  }
+
+  .mobile-people-card {
+    position: relative;
+    width: var(--card-w);
+    height: var(--card-h);
+    background: rgba(250, 252, 255, 0.89);
+    color: var(--color-systemNavy);
+    border-radius: 1rem;
+    box-shadow: 0 4px 14px rgba(8, 16, 48, 0.1);
+    opacity: 0;
+  }
+
+  .mobile-people-card:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .mobile-people-scroll > .landing-footer {
+    height: auto;
+    background: white;
+  }
+
+  .mobile-people-profile {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(82vw, 22rem);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .mobile-people-profile::backdrop {
+    background: rgba(10, 20, 40, 0.42);
+  }
+
+  .mobile-people-profile__panel {
+    position: relative;
+    height: min(64svh, 30rem);
+  }
+
+  .mobile-people-profile__panel > .people-carousel-card__surface {
+    opacity: 1;
+  }
+
+  .mobile-people-profile__close {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+    color: var(--color-systemNavy);
+    font-size: 1.5rem;
+    z-index: 2;
+  }
+}

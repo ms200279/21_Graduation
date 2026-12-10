@@ -2,7 +2,6 @@ import { clamp } from "@/app/utils/numbers";
 import { normalizeWheelDelta } from "@/app/utils/wheel";
 
 export const PAGED_SNAP_DURATION_MS = 720;
-export const PAGED_SNAP_LOCK_MS = 500;
 export const PAGED_SNAP_POST_SETTLE_MS = 180;
 export const PAGED_SNAP_WHEEL_THRESHOLD = 50;
 export const PAGED_SNAP_TOUCH_THRESHOLD = 56;
@@ -61,6 +60,31 @@ export function getPagedSnapDirection(
 
 export function getNormalizedWheelDeltaY(event: WheelEvent) {
   return normalizeWheelDelta(event, event.deltaY);
+}
+
+// Precision wheels emit several small pixel deltas per gesture. A line- or
+// page-mode event already represents a discrete step.
+export function createSectionWheelGesture() {
+  let sum = 0;
+  let previousTime = -Infinity;
+  let consumed = false;
+
+  return (event: WheelEvent, time: number, locked: boolean): 1 | -1 | 0 => {
+    const delta = getNormalizedWheelDeltaY(event);
+    if (!delta) return 0;
+    if (time - previousTime > 160 || Math.sign(sum) !== Math.sign(delta)) {
+      sum = 0;
+      consumed = false;
+    }
+    previousTime = time;
+    sum += delta;
+    if (locked) consumed = true;
+    if (consumed) return 0;
+    const threshold = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 16 : 1;
+    const direction = getPagedSnapDirection(sum, threshold);
+    if (direction) consumed = true;
+    return direction;
+  };
 }
 
 export function canNestedElementConsumeDelta(

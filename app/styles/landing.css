@@ -608,7 +608,9 @@ body.landing-fullpage-active {
 
   .landing-media-showcase {
     height: 100%;
-    padding: 0;
+    /* The outer snap-screen already supplies the device insets. */
+    padding: calc(var(--mobile-header-stack) - var(--safe-top) + 1rem)
+      1.125rem 1rem;
     background: transparent;
   }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   canNestedElementConsumeDelta,
+  createSectionWheelGesture,
   easeInOutCubic,
   getNearestSnapIndex,
   getNextPagedSectionIndex,
@@ -29,6 +30,18 @@ describe("paged snap helpers", () => {
     expect(getPagedSnapDirection(49)).toBe(0);
     expect(getPagedSnapDirection(50)).toBe(1);
     expect(getPagedSnapDirection(-80)).toBe(-1);
+  });
+
+  it("advances once for a Windows wheel notch or a burst of precision deltas", () => {
+    const read = createSectionWheelGesture();
+    const pixels = new WheelEvent("wheel", { deltaY: 8 });
+    expect(read(pixels, 0, false)).toBe(0);
+    expect(read(pixels, 12, false)).toBe(1);
+    for (let time = 24; time < 1000; time += 12) {
+      expect(read(pixels, time, time < 700)).toBe(0);
+    }
+    const notch = new WheelEvent("wheel", { deltaMode: 1, deltaY: -1 });
+    expect(read(notch, 1300, false)).toBe(-1);
   });
 
   it("steps one section and stays at the ends", () => {

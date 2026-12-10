@@ -16,11 +16,10 @@ import {
   getNearestSnapIndex,
   getNextPagedSectionIndex,
   getNormalizedWheelDeltaY,
-  getPagedSnapDirection,
+  createSectionWheelGesture,
   getSectionSnapOffsets,
   isDominantHorizontalWheel,
   PAGED_SNAP_DURATION_MS,
-  PAGED_SNAP_LOCK_MS,
   PAGED_SNAP_POST_SETTLE_MS,
   PAGED_SNAP_SCROLL_END_FALLBACK_MS,
   shouldUsePagedWheelSnap,
@@ -47,7 +46,6 @@ export function usePagedSnapScroll({
   const currentSectionRef = useRef(0);
   const scrollLockedUntilRef = useRef(0);
   const isAnimatingRef = useRef(false);
-  const wheelGestureConsumedRef = useRef(false);
   const animationFrameRef = useRef(0);
   const previousScrollSnapTypeRef = useRef<string | null>(null);
   const scrollEndFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -106,7 +104,6 @@ export function usePagedSnapScroll({
 
   const releaseScrollGesture = useCallback(() => {
     isAnimatingRef.current = false;
-    wheelGestureConsumedRef.current = false;
     scrollLockedUntilRef.current = performance.now() + PAGED_SNAP_POST_SETTLE_MS;
   }, []);
 
@@ -165,7 +162,6 @@ export function usePagedSnapScroll({
       }
 
       isAnimatingRef.current = true;
-      wheelGestureConsumedRef.current = true;
       scrollLockedUntilRef.current =
         performance.now() + PAGED_SNAP_DURATION_MS + PAGED_SNAP_POST_SETTLE_MS;
       previousScrollSnapTypeRef.current = container.style.scrollSnapType;
@@ -215,11 +211,7 @@ export function usePagedSnapScroll({
     const isScrollLocked = () => performance.now() < scrollLockedUntilRef.current;
 
     const handleScrollEnd = () => {
-      syncActiveFromScroll();
-
-      if (!isAnimatingRef.current) {
-        releaseScrollGesture();
-      }
+      if (!isAnimatingRef.current) syncActiveFromScroll();
     };
 
     const scheduleScrollEndFallback = () => {
@@ -234,16 +226,14 @@ export function usePagedSnapScroll({
     };
 
     const handleScroll = () => {
-      if (!isAnimatingRef.current) {
-        syncActiveFromScroll();
-      }
-
-      if (!isAnimatingRef.current) {
-        scheduleScrollEndFallback();
-      }
+      if (isAnimatingRef.current) return;
+      syncActiveFromScroll();
+      scheduleScrollEndFallback();
     };
 
+    const readGesture = createSectionWheelGesture();
     const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.shiftKey) return;
       if (
         isDominantHorizontalWheel(
           event,
@@ -264,16 +254,9 @@ export function usePagedSnapScroll({
 
       event.preventDefault();
 
-      if (isScrollLocked() || isAnimatingRef.current) {
-        return;
-      }
-
-      if (wheelGestureConsumedRef.current) {
-        return;
-      }
-
-      const direction = getPagedSnapDirection(deltaY);
-
+      const direction = readGesture(
+        event, performance.now(), isScrollLocked() || isAnimatingRef.current,
+      );
       if (direction === 0) {
         return;
       }
@@ -289,8 +272,6 @@ export function usePagedSnapScroll({
         return;
       }
 
-      wheelGestureConsumedRef.current = true;
-      scrollLockedUntilRef.current = performance.now() + PAGED_SNAP_LOCK_MS;
       scrollToIndex(targetSection);
     };
 
@@ -314,6 +295,8 @@ export function usePagedSnapScroll({
       }
 
       cancelSectionScrollAnimation();
+      isAnimatingRef.current = false;
+      scrollLockedUntilRef.current = 0;
       container.removeEventListener("scroll", handleScroll);
       container.removeEventListener("scrollend", handleScrollEnd);
       container.removeEventListener("wheel", handleWheel);

@@ -3,7 +3,6 @@ import {
   CREDIT_FRAGMENT_POLYGONS,
   CREDIT_GEOMETRY_MAP,
   type CreditFragmentData,
-  type CreditFragmentId,
   type FragmentPoint,
 } from "./creditData";
 import {
@@ -19,14 +18,6 @@ import { createCreditFragmentMaterial } from "./creditSceneMaterial";
 export const MOBILE_OVERVIEW_ROTATION_Z = Math.PI / 2;
 const SEAM = 0.085;
 const SIDE_FRAGMENT_SEAM_OFFSET = 0.075;
-const MOBILE_LABEL_LINES: Record<CreditFragmentId, readonly string[]> = {
-  "01": ["sensibility"],
-  "02": ["학부장님", "한마디"],
-  "03": ["21대", "준비위원회"],
-  "04": ["웹사이트", "제작후기"],
-  "05": ["Archive"],
-};
-
 function findLabelPosition(
   polygon: readonly FragmentPoint[],
   width: number,
@@ -315,7 +306,7 @@ gl_FragColor.rgb = mix(
     data.rotation[2],
   );
   const label = createFragmentLabel(
-    data.title,
+    data.label,
     polygon,
     centroidX,
     centroidY,
@@ -325,9 +316,9 @@ gl_FragColor.rgb = mix(
         ? "top-right"
         : "bottom-right",
   );
-  const mobileLabelLines = MOBILE_LABEL_LINES[data.id];
+  const mobileLabelLines = data.label.split(" ");
   const mobileLabel = createFragmentLabel(
-    data.title,
+    data.label,
     polygon,
     centroidX,
     centroidY,
